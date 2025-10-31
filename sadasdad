@@ -1,0 +1,455 @@
+-- โหลด Fluent UI Library และ Addons เพิ่มเติม
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
+local Window = Fluent:CreateWindow({
+    Title = "weak legacy 2 " .. Fluent.Version,
+    SubTitle = "by Mind Pns",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = false, -- เอฟเฟกต์เบลอพื้นหลัง
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
+})
+
+
+
+Fluent:Notify({
+    Title = "ยินดีต้อนรับ",
+    Content = "Mind Pns",
+    SubContent = "",
+    Duration = 5
+})
+
+
+
+
+
+
+
+
+local Tabs = {
+    Main = Window:AddTab({ Title = "M1", Icon = "" }),
+    
+}
+
+
+
+
+local Toggle = Tabs.Main:AddToggle("MyToggle", {Title = "Combat", Default = false})
+
+-- ⚙️ Services
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- 🔥 RemoteEvent สำหรับโจมตี
+local attackRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Attack")
+
+-- ⚔️ ข้อมูลโจมตี
+local args = {
+    "M1",
+    "Combat",
+    false
+}
+
+-- 🧠 ตัวแปรสำหรับเชื่อมต่อ RenderStepped
+local attackConnection
+
+Toggle:OnChanged(function(state)
+    if state then
+        print("🟢 Combat Auto: ON")
+        -- เริ่มโจมตีทุกเฟรม
+        attackConnection = RunService.RenderStepped:Connect(function()
+            pcall(function()
+                attackRemote:FireServer(unpack(args))
+            end)
+        end)
+    else
+        print("🔴 Combat Auto: OFF")
+        -- หยุดโจมตี
+        if attackConnection then
+            attackConnection:Disconnect()
+            attackConnection = nil
+        end
+    end
+end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local Tabs = {
+    Main = Window:AddTab({ Title = "Farm", Icon = "" }),
+    
+}
+
+
+
+
+
+
+local Toggle = Tabs.Main:AddToggle("MyToggle", {Title = "Level 1-10", Default = false})
+
+local loopConnection
+
+Toggle:OnChanged(function(Value)
+    local Workspace = game:GetService("Workspace")
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+    local LocalPlayer = Players.LocalPlayer
+    local OFFSET = Vector3.new(0, 0, 5)
+    local PLAYER_CFRAME = CFrame.new(133.52, 9.32, 431.63) * CFrame.Angles(0, 0.80, 0)
+
+    local function bringMob(mob)
+        if not mob or not mob:FindFirstChild("HumanoidRootPart") then return end
+        local myChar = LocalPlayer.Character
+        if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return end
+
+        local mobHRP = mob.HumanoidRootPart
+        local myHRP = myChar.HumanoidRootPart
+        local targetPos = myHRP.Position + myHRP.CFrame.LookVector * OFFSET.Z + Vector3.new(OFFSET.X, OFFSET.Y, 0)
+        local lookAtPos = myHRP.Position
+        local newCFrame = CFrame.lookAt(targetPos, lookAtPos) * CFrame.Angles(0, math.rad(180), 0)
+        mobHRP.CFrame = newCFrame
+    end
+
+    local function checkAndRunQuest()
+        local questFolder = LocalPlayer:FindFirstChild("Quest")
+        if not questFolder then return end
+        local questNameValue = questFolder:FindFirstChild("QuestName")
+        if not questNameValue then return end
+
+        if questNameValue.Value == "None" then
+            local args = {
+                "Quest Dummy 1",
+                5,
+                "100 YEN, 500 XP",
+                "WEAK DEMONS",
+                "WEAK DEMON ATTACK"
+            }
+            local questEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("QuestTake")
+            questEvent:FireServer(unpack(args))
+        end
+    end
+
+    -- ถ้าเปิด Toggle ✅
+    if Value then
+        if loopConnection then loopConnection:Disconnect() end
+        loopConnection = RunService.RenderStepped:Connect(function()
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+
+            -- วาร์ปผู้เล่น
+            hrp.CFrame = PLAYER_CFRAME
+
+            -- ตรวจ Quest
+            checkAndRunQuest()
+
+            -- Bring Weak Demon
+            local charactersFolder = Workspace:FindFirstChild("CharactersAndNPCs")
+            if charactersFolder then
+                for _, mob in ipairs(charactersFolder:GetChildren()) do
+                    if mob:IsA("Model") and mob.Name == "Weak Demon" then
+                        bringMob(mob)
+                    end
+                end
+            end
+        end)
+        print("🟢 Level 1–10 Auto ON")
+    else
+        -- ถ้าปิด Toggle 🔴
+        if loopConnection then
+            loopConnection:Disconnect()
+            loopConnection = nil
+        end
+        print("🔴 Level 1–10 Auto OFF")
+    end
+end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local Toggle = Tabs.Main:AddToggle("MyToggle", {Title = "Level 10-30", Default = false})
+
+local loopConnection
+
+Toggle:OnChanged(function(Value)
+    local Workspace = game:GetService("Workspace")
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+    local LocalPlayer = Players.LocalPlayer
+    local OFFSET = Vector3.new(0, 0, 5)
+    local PLAYER_CFRAME = CFrame.new(519.82, 9.32, 404.89) * CFrame.Angles(3.14, 1.18, -3.14)
+
+    local function bringMob(mob)
+        if not mob or not mob:FindFirstChild("HumanoidRootPart") then return end
+        local myChar = LocalPlayer.Character
+        if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return end
+
+        local mobHRP = mob.HumanoidRootPart
+        local myHRP = myChar.HumanoidRootPart
+        local targetPos = myHRP.Position + myHRP.CFrame.LookVector * OFFSET.Z + Vector3.new(OFFSET.X, OFFSET.Y, 0)
+        local lookAtPos = myHRP.Position
+        local newCFrame = CFrame.lookAt(targetPos, lookAtPos) * CFrame.Angles(0, math.rad(180), 0)
+        mobHRP.CFrame = newCFrame
+    end
+
+    local function checkAndRunQuest()
+        local questFolder = LocalPlayer:FindFirstChild("Quest")
+        if not questFolder then return end
+        local questNameValue = questFolder:FindFirstChild("QuestName")
+        if not questNameValue then return end
+
+        if questNameValue.Value == "None" then
+            local args = {
+                "Quest Dummy 2",
+                5,
+                "250 YEN, 3K XP",
+                "DEMONS",
+                "DEMON ATTACK"
+            }
+            local questEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("QuestTake")
+            questEvent:FireServer(unpack(args))
+        end
+    end
+
+    if Value then
+        -- ✅ เปิดทำงาน
+        if loopConnection then loopConnection:Disconnect() end
+        loopConnection = RunService.RenderStepped:Connect(function()
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+
+            -- วาร์ปผู้เล่น
+            hrp.CFrame = PLAYER_CFRAME
+
+            -- ตรวจ Quest
+            checkAndRunQuest()
+
+            -- Bring Demon mobs
+            local charactersFolder = Workspace:FindFirstChild("CharactersAndNPCs")
+            if charactersFolder then
+                for _, mob in ipairs(charactersFolder:GetChildren()) do
+                    if mob:IsA("Model") and mob.Name == "Demon" then
+                        bringMob(mob)
+                    end
+                end
+            end
+        end)
+        print("🟢 Level 10–30 Auto ON")
+    else
+        -- 🔴 ปิดทำงาน
+        if loopConnection then
+            loopConnection:Disconnect()
+            loopConnection = nil
+        end
+        print("🔴 Level 10–30 Auto OFF")
+    end
+end)
+
+
+
+
+
+local Toggle = Tabs.Main:AddToggle("MyToggle", {Title = "Level 30-50", Default = false})
+
+local loopConnection
+
+Toggle:OnChanged(function(Value)
+    local Workspace = game:GetService("Workspace")
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+    local LocalPlayer = Players.LocalPlayer
+    local OFFSET = Vector3.new(0, 0, 5)
+    local PLAYER_CFRAME = CFrame.new(487.19, 9.24, -1732.89) * CFrame.Angles(3.14, -0.67, 3.14)
+
+    local function bringMob(mob)
+        if not mob or not mob:FindFirstChild("HumanoidRootPart") then return end
+        local myChar = LocalPlayer.Character
+        if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return end
+
+        local mobHRP = mob.HumanoidRootPart
+        local myHRP = myChar.HumanoidRootPart
+        local targetPos = myHRP.Position + myHRP.CFrame.LookVector * OFFSET.Z + Vector3.new(OFFSET.X, OFFSET.Y, 0)
+        local lookAtPos = myHRP.Position
+        local newCFrame = CFrame.lookAt(targetPos, lookAtPos) * CFrame.Angles(0, math.rad(180), 0)
+        mobHRP.CFrame = newCFrame
+    end
+
+    local function checkAndRunQuest()
+        local questFolder = LocalPlayer:FindFirstChild("Quest")
+        if not questFolder then return end
+        local questNameValue = questFolder:FindFirstChild("QuestName")
+        if not questNameValue then return end
+
+        if questNameValue.Value == "None" then
+            local args = {
+                "Quest Dummy 3",
+                5,
+                "400 YEN, 5K XP",
+                "WINTER DEMONS",
+                "WINTER DEMON ATTACK"
+            }
+            local questEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("QuestTake")
+            questEvent:FireServer(unpack(args))
+        end
+    end
+
+    if Value then
+        -- ✅ เปิดทำงาน
+        if loopConnection then loopConnection:Disconnect() end
+        loopConnection = RunService.RenderStepped:Connect(function()
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+
+            -- วาร์ปผู้เล่น
+            hrp.CFrame = PLAYER_CFRAME
+
+            -- ตรวจ Quest
+            checkAndRunQuest()
+
+            -- Bring Winter Demon
+            local charactersFolder = Workspace:FindFirstChild("CharactersAndNPCs")
+            if charactersFolder then
+                for _, mob in ipairs(charactersFolder:GetChildren()) do
+                    if mob:IsA("Model") and mob.Name == "Winter Demon" then
+                        bringMob(mob)
+                    end
+                end
+            end
+        end)
+        print("🟢 Level 30–50 Auto ON")
+    else
+        -- 🔴 ปิดทำงาน
+        if loopConnection then
+            loopConnection:Disconnect()
+            loopConnection = nil
+        end
+        print("🔴 Level 30–50 Auto OFF")
+    end
+end)
+
+
+
+
+
+local Toggle = Tabs.Main:AddToggle("MyToggle", {Title = "Level 50-70", Default = false})
+
+local loopConnection
+
+Toggle:OnChanged(function(Value)
+    local Workspace = game:GetService("Workspace")
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+    local LocalPlayer = Players.LocalPlayer
+    local OFFSET = Vector3.new(0, 0, 5)
+    local PLAYER_CFRAME = CFrame.new(-515.86, 53.92, 60.79) * CFrame.Angles(-0.00, 0.06, 0.00)
+
+    -- ฟังก์ชันดึงมอนสเตอร์มาหาผู้เล่น
+    local function bringMob(mob)
+        if not mob or not mob:FindFirstChild("HumanoidRootPart") then return end
+        local myChar = LocalPlayer.Character
+        if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return end
+
+        local mobHRP = mob.HumanoidRootPart
+        local myHRP = myChar.HumanoidRootPart
+
+        local targetPos = myHRP.Position + myHRP.CFrame.LookVector * OFFSET.Z + Vector3.new(OFFSET.X, OFFSET.Y, 0)
+        local lookAtPos = myHRP.Position
+        local newCFrame = CFrame.lookAt(targetPos, lookAtPos) * CFrame.Angles(0, math.rad(180), 0)
+        mobHRP.CFrame = newCFrame
+    end
+
+    -- ฟังก์ชันรับเควส
+    local function checkAndRunQuest()
+        local questFolder = LocalPlayer:FindFirstChild("Quest")
+        if not questFolder then return end
+        local questNameValue = questFolder:FindFirstChild("QuestName")
+        if not questNameValue then return end
+
+        if questNameValue.Value == "None" then
+            local args = {
+                "Quest Dummy 4",
+                5,
+                "700 YEN, 7K XP",
+                "STRONG DEMONS",
+                "STRONG DEMON ATTACK"
+            }
+            local questEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("QuestTake")
+            questEvent:FireServer(unpack(args))
+        end
+    end
+
+    if Value then
+        -- ✅ เปิดทำงาน
+        if loopConnection then loopConnection:Disconnect() end
+        loopConnection = RunService.RenderStepped:Connect(function()
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+
+            -- วาร์ปผู้เล่น
+            hrp.CFrame = PLAYER_CFRAME
+
+            -- ตรวจ Quest
+            checkAndRunQuest()
+
+            -- Bring Strong Demon
+            local charactersFolder = Workspace:FindFirstChild("CharactersAndNPCs")
+            if charactersFolder then
+                for _, mob in ipairs(charactersFolder:GetChildren()) do
+                    if mob:IsA("Model") and mob.Name == "Strong Demon" then
+                        bringMob(mob)
+                    end
+                end
+            end
+        end)
+        print("🟢 Level 50–70 Auto ON")
+    else
+        -- 🔴 ปิดทำงาน
+        if loopConnection then
+            loopConnection:Disconnect()
+            loopConnection = nil
+        end
+        print("🔴 Level 50–70 Auto OFF")
+    end
+end)
+
+
+
