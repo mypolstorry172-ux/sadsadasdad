@@ -644,3 +644,110 @@ end)
 
 
 
+
+
+
+
+
+
+
+
+local Toggle = Tabs.Main:AddToggle("MyToggle", {Title = "Level 130-150", Default = false})
+
+-- ตัวแปรสำหรับเก็บ Loop
+local loopConnection
+
+Toggle:OnChanged(function(Value)
+    local Workspace = game:GetService("Workspace")
+    local RunService = game:GetService("RunService")
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+    local LocalPlayer = Players.LocalPlayer
+    local OFFSET = Vector3.new(0, 0, 5)
+    local PLAYER_CFRAME = CFrame.new(-398.08, 9.32, -100.94) * CFrame.Angles(0.00, 0.90, -0.00)
+
+    -- ฟังก์ชันดึงมอนสเตอร์
+    local function bringMob(mob)
+        if not mob or not mob:FindFirstChild("HumanoidRootPart") then return end
+        local myChar = LocalPlayer.Character
+        if not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return end
+
+        local mobHRP = mob.HumanoidRootPart
+        local myHRP = myChar.HumanoidRootPart
+        local targetPos = myHRP.Position + myHRP.CFrame.LookVector * OFFSET.Z
+        local lookAtPos = myHRP.Position
+        local newCFrame = CFrame.lookAt(targetPos, lookAtPos) * CFrame.Angles(0, math.rad(180), 0)
+        mobHRP.CFrame = newCFrame
+    end
+
+    -- ฟังก์ชันตรวจสอบและรับเควส
+    local function checkAndRunQuest()
+        local questFolder = LocalPlayer:FindFirstChild("Quest")
+        if not questFolder then return end
+        local questNameValue = questFolder:FindFirstChild("QuestName")
+        if not questNameValue then return end
+
+        if questNameValue.Value == "None" then
+            local args = {
+                "Quest Dummy 7",
+                5,
+                "2.5K YEN, 20K XP",
+                "LOWER MOON DEMONS 4",
+                "LOWER MOON DEMON 4 ATTACK"
+            }
+            local questEvent = ReplicatedStorage:WaitForChild("Events"):WaitForChild("QuestTake")
+            questEvent:FireServer(unpack(args))
+        end
+    end
+
+    -- เมื่อ Toggle เปิด
+    if Value then
+        print("🟢 Level 130–150 Auto ON")
+
+        -- ป้องกันไม่ให้รันซ้ำ
+        if loopConnection then loopConnection:Disconnect() end
+
+        loopConnection = RunService.RenderStepped:Connect(function()
+            local char = LocalPlayer.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if not hrp then return end
+
+            -- วาร์ปผู้เล่น
+            hrp.CFrame = PLAYER_CFRAME
+
+            -- ตรวจสอบ Quest
+            checkAndRunQuest()
+
+            -- Bring มอน
+            local charactersFolder = Workspace:FindFirstChild("CharactersAndNPCs")
+            if charactersFolder then
+                for _, mob in ipairs(charactersFolder:GetChildren()) do
+                    if mob:IsA("Model") and mob.Name == "Lower Moon Demon 4" then
+                        bringMob(mob)
+                    end
+                end
+            end
+        end)
+
+    else
+        -- เมื่อ Toggle ปิด
+        print("🔴 Level 130–150 Auto OFF")
+        if loopConnection then
+            loopConnection:Disconnect()
+            loopConnection = nil
+        end
+    end
+end)
+
+
+
+
+
+
+
+
+
+
+
+
